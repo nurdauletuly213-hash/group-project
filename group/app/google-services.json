@@ -1,0 +1,49 @@
+{
+  "project_info": {
+    "project_number": "48780994128",
+    "firebase_url": "https://moodcloud-25301-default-rtdb.firebaseio.com",
+    "project_id": "moodcloud-25301",
+    "storage_bucket": "moodcloud-25301.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:48780994128:android:cb3d8120104b01169fd355",
+        "android_client_info": {
+          "package_name": "com.company.appname"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBj884zYGTuI3hm7kCfc8bYHz0qtn44X5Q"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:48780994128:android:17398c4075dfd6eb9fd355",
+        "android_client_info": {
+          "package_name": "com.example.myapplication"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBj884zYGTuI3hm7kCfc8bYHz0qtn44X5Q"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

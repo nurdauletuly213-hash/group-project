@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Терапия Души</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --sage: #9CAF88;
+            --cream: #FAF9F6;
+            --text-dark: #4A4A4A;
+            --white: #FFFFFF;
+            --accent: #E6B89C;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: var(--cream);
+            margin: 0; padding: 0;
+            color: var(--text-dark);
+            -webkit-user-select: none;
+        }
+
+        /* --- Auth --- */
+        #auth-section {
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            height: 100vh; padding: 20px; text-align: center;
+            background: linear-gradient(135deg, #fdfcfb 0%, #e2d1c3 100%);
+        }
+        .auth-card { background: white; width: 100%; max-width: 350px; padding: 30px; border-radius: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+        .auth-card input { width: 100%; padding: 15px; margin: 10px 0; border: 1px solid #f0f0f0; border-radius: 15px; box-sizing: border-box; font-size: 16px; background: #fafafa; }
+        .btn-auth { width: 100%; padding: 18px; background: var(--sage); color: white; border: none; border-radius: 18px; font-weight: 700; margin-top: 15px; cursor: pointer; font-size: 16px; }
+
+        /* --- Main Content --- */
+        #main-content { display: none; padding-bottom: 100px; }
+        header { padding: 30px 20px 10px; display: flex; justify-content: space-between; align-items: center; background: var(--cream); position: sticky; top: 0; z-index: 100; }
+        header h1 { font-size: 24px; margin: 0; font-weight: 800; }
+
+        .container { padding: 0 20px; }
+        .tab-content { display: none; animation: fadeIn 0.4s ease; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Cards */
+        .card { background: white; border-radius: 25px; padding: 20px; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.03); }
+        h2 { font-size: 20px; margin: 20px 0 15px; }
+
+        /* Video Player */
+        .video-container { position: relative; width: 100%; padding-bottom: 56.25%; height: 0; border-radius: 20px; overflow: hidden; margin-bottom: 10px; background: #000; }
+        .video-container iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
+
+        /* Music Player */
+        .music-item { display: flex; align-items: center; gap: 15px; padding: 12px 0; border-bottom: 1px solid #f5f5f5; cursor: pointer; }
+        .music-item:last-child { border: none; }
+        .music-icon { width: 45px; height: 45px; background: var(--cream); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; color: var(--sage); }
+        .music-info { flex: 1; }
+        .music-info b { font-size: 15px; }
+        .music-info p { margin: 0; font-size: 12px; color: #999; }
+
+        /* Audio Controls */
+        #audio-player-container {
+            position: fixed; bottom: 95px; left: 20px; right: 20px;
+            background: var(--sage); color: white; padding: 15px;
+            border-radius: 20px; display: none; align-items: center; gap: 15px;
+            box-shadow: 0 10px 25px rgba(156, 175, 136, 0.4); z-index: 1100;
+        }
+        #audio-player-container b { font-size: 14px; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        /* Diary */
+        .diary-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; }
+        .moment-card { aspect-ratio: 1; border-radius: 20px; overflow: hidden; background: white; box-shadow: 0 5px 15px rgba(0,0,0,0.03); position: relative; }
+        .moment-card img { width: 100%; height: 100%; object-fit: cover; }
+        .add-moment { border: 2px dashed var(--accent); display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--accent); cursor: pointer; }
+
+        /* Nav */
+        nav {
+            position: fixed; bottom: 0; left: 0; right: 0; height: 85px; background: rgba(255,255,255,0.9);
+            backdrop-filter: blur(15px); display: flex; justify-content: space-around; align-items: center;
+            border-top: 1px solid rgba(0,0,0,0.05); z-index: 1000; padding-bottom: env(safe-area-inset-bottom);
+        }
+        .nav-tab { flex: 1; display: flex; flex-direction: column; align-items: center; color: #CCC; font-size: 11px; font-weight: 700; cursor: pointer; }
+        .nav-tab.active { color: var(--sage); }
+        .nav-icon { font-size: 24px; margin-bottom: 4px; }
+
+        #toast { visibility: hidden; position: fixed; bottom: 120px; left: 50%; transform: translateX(-50%); background: #333; color: white; padding: 12px 25px; border-radius: 50px; font-size: 14px; z-index: 5000; opacity: 0; transition: 0.3s; }
+        #toast.show { visibility: visible; opacity: 1; }
+    </style>
+</head>
+<body>
+
+    <div id="auth-section">
+        <div class="auth-logo">🌿 Терапия Души</div>
+        <div class="auth-card">
+            <h3 id="auth-title">Вход</h3>
+            <input type="email" id="email" placeholder="Email">
+            <input type="password" id="password" placeholder="Пароль">
+            <button class="btn-auth" id="btn-submit" onclick="handleAuth()">Войти</button>
+            <div onclick="toggleAuth()" style="margin-top:20px; color:var(--sage); font-weight:700; cursor:pointer;">Регистрация</div>
+        </div>
+    </div>
+
+    <div id="main-content">
+        <header>
+            <h1 id="page-title">Главная</h1>
+            <div class="user-badge" id="user-initial">U</div>
+        </header>
+
+        <div class="container">
+            <!-- Главная -->
+            <div id="tab-home" class="tab-content active">
+                <div class="card" style="background: linear-gradient(135deg, #9CAF88, #A3C1AD); color: white;">
+                    <p style="font-style: italic; font-size: 18px; margin: 0 0 10px;">"С каждым вдохом я отпускаю напряжение."</p>
+                    <small>Аффирмация дня</small>
+                </div>
+
+                <h2>Дневник вдохновения</h2>
+                <div class="diary-grid" id="moments-grid">
+                    <div class="moment-card add-moment" onclick="Android.openCamera()">
+                        <span style="font-size:30px">+</span>
+                        <div style="font-size:12px; font-weight:700">КАМЕРА</div>
+                    </div>
+                </div>
+
+                <h2>Сегодня для вас</h2>
+                <div class="card">
+                    <b>Утренний настрой</b>
+                    <p style="font-size: 14px; color: #888;">Простая практика на 5 минут для продуктивного дня.</p>
+                    <button class="btn-auth" style="padding: 10px; margin-top: 5px;" onclick="switchTab('lessons', 'Уроки', document.querySelectorAll('.nav-tab')[1])">Начать</button>
+                </div>
+            </div>
+
+            <!-- Уроки -->
+            <div id="tab-lessons" class="tab-content">
+                <h2>Видеоуроки</h2>
+
+                <div class="card">
+                    <div class="video-container">
+                        <iframe src="https://www.youtube.com/embed/inpok4MKVLM" allowfullscreen></iframe>
+                    </div>
+                    <b>Урок 1: Как успокоить ум за 10 минут</b>
+                </div>
+
+                <div class="card">
+                    <div class="video-container">
+                        <iframe src="https://www.youtube.com/embed/O-6f5wQXSu8" allowfullscreen></iframe>
+                    </div>
+                    <b>Урок 2: Практика глубокого расслабления</b>
+                </div>
+
+                <div class="card">
+                    <div class="video-container">
+                        <iframe src="https://www.youtube.com/embed/ZToicre_Yz0" allowfullscreen></iframe>
+                    </div>
+                    <b>Урок 3: Работа с подсознанием</b>
+                </div>
+            </div>
+
+            <!-- Звуки -->
+            <div id="tab-sounds" class="tab-content">
+                <h2>Медитативная музыка</h2>
+                <div class="card">
+                    <div class="music-item" onclick="playTrack('Лесной ручей', 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3')">
+                        <div class="music-icon">🌿</div>
+                        <div class="music-info"><b>Лесной ручей</b><p>Звуки природы • 45 мин</p></div>
+                        <span>▶</span>
+                    </div>
+                    <div class="music-item" onclick="playTrack('Шепот океана', 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3')">
+                        <div class="music-icon">🌊</div>
+                        <div class="music-info"><b>Шепот океана</b><p>Релаксация • 30 мин</p></div>
+                        <span>▶</span>
+                    </div>
+                    <div class="music-item" onclick="playTrack('Тибетские чаши', 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3')">
+                        <div class="music-icon">🥣</div>
+                        <div class="music-info"><b>Тибетские чаши</b><p>Глубокая медитация • 20 мин</p></div>
+                        <span>▶</span>
+                    </div>
+                    <div class="music-item" onclick="playTrack('Летний дождь', 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3')">
+                        <div class="music-icon">🌧️</div>
+                        <div class="music-info"><b>Летний дождь</b><p>Атмосфера • 60 мин</p></div>
+                        <span>▶</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Профиль -->
+            <div id="tab-profile" class="tab-content">
+                <h2>Мой путь</h2>
+                <div class="card" style="text-align:center;">
+                    <div class="user-badge" style="width:70px; height:70px; margin:0 auto 15px; font-size:24px;" id="p-badge">U</div>
+                    <div id="p-email" style="font-weight:700; margin-bottom:10px;">email@test.com</div>
+                    <p style="font-size:14px; color:#999">Статус: В поиске гармонии</p>
+                    <button class="btn-auth" style="background:#FFF0F0; color:#E74C3C; box-shadow:none;" onclick="Android.logout()">Выйти</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Аудиоплеер -->
+        <div id="audio-player-container">
+            <div id="play-pause" onclick="toggleAudio()">⏸</div>
+            <b id="track-name">Играет...</b>
+            <audio id="main-audio"></audio>
+        </div>
+
+        <nav>
+            <div class="nav-tab active" onclick="switchTab('home', 'Главная', this)"><div class="nav-icon">🏠</div>Главная</div>
+            <div class="nav-tab" onclick="switchTab('lessons', 'Уроки', this)"><div class="nav-icon">🍃</div>Уроки</div>
+            <div class="nav-tab" onclick="switchTab('sounds', 'Звуки', this)"><div class="nav-icon">🎵</div>Звуки</div>
+            <div class="nav-tab" onclick="switchTab('profile', 'Профиль', this)"><div class="nav-icon">👤</div>Профиль</div>
+        </nav>
+    </div>
+
+    <div id="toast"></div>
+
+    <script>
+        let isLogin = true;
+        const audio = document.getElementById('main-audio');
+
+        function toggleAuth() {
+            isLogin = !isLogin;
+            document.getElementById('auth-title').innerText = isLogin ? 'Вход' : 'Регистрация';
+            document.getElementById('btn-submit').innerText = isLogin ? 'Войти' : 'Создать';
+        }
+
+        function handleAuth() {
+            const e = document.getElementById('email').value, p = document.getElementById('password').value;
+            if(!e || !p) return showToast("Заполните поля");
+            if(isLogin) Android.login(e, p); else Android.register(e, p);
+        }
+
+        function onAuthSuccess(email) {
+            document.getElementById('auth-section').style.display = 'none';
+            document.getElementById('main-content').style.display = 'block';
+            document.getElementById('p-email').innerText = email;
+            document.getElementById('user-initial').innerText = email[0].toUpperCase();
+            document.getElementById('p-badge').innerText = email[0].toUpperCase();
+        }
+
+        function showAuth() {
+            document.getElementById('auth-section').style.display = 'flex';
+            document.getElementById('main-content').style.display = 'none';
+        }
+
+        function switchTab(id, title, el) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.getElementById('tab-' + id).classList.add('active');
+            document.querySelectorAll('.nav-tab').forEach(n => n.classList.remove('active'));
+            el.classList.add('active');
+            document.getElementById('page-title').innerText = title;
+        }
+
+        function playTrack(name, url) {
+            document.getElementById('track-name').innerText = "Играет: " + name;
+            audio.src = url;
+            audio.play();
+            document.getElementById('audio-player-container').style.display = 'flex';
+            document.getElementById('play-pause').innerText = "⏸";
+        }
+
+        function toggleAudio() {
+            if (audio.paused) { audio.play(); document.getElementById('play-pause').innerText = "⏸"; }
+            else { audio.pause(); document.getElementById('play-pause').innerText = "▶"; }
+        }
+
+        function setPhoto(base64) {
+            const grid = document.getElementById('moments-grid');
+            const div = document.createElement('div');
+            div.className = 'moment-card';
+            div.innerHTML = `<img src="data:image/jpeg;base64,${base64}">`;
+            grid.insertBefore(div, grid.firstChild);
+            showToast("Момент сохранен!");
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.innerText = msg; t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 3000);
+        }
+        function handleError(m) { showToast(m); }
+    </script>
+</body>
+</html>
